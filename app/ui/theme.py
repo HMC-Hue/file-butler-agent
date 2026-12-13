@@ -5,34 +5,92 @@ import tkinter.font as tkfont
 
 
 class C:
-    """配色。浅灰底 + 柔和蓝主色，现代干净。"""
+    """配色。支持浅色/深色双主题，通过 apply_theme 切换。"""
 
-    bg = "#F8FAFC"          # 窗口底色（更浅的冷灰）
-    surface = "#FFFFFF"     # 卡片
-    surface_alt = "#F8FAFC"
-    border = "#E2E8F0"
-    border_strong = "#CBD5E1"
+    # 浅色主题（默认）
+    LIGHT = {
+        "bg": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "surface_alt": "#F8FAFC",
+        "border": "#E2E8F0",
+        "border_strong": "#CBD5E1",
+        "text": "#0F172A",
+        "text_soft": "#475569",
+        "text_muted": "#94A3B8",
+        "text_inverse": "#FFFFFF",
+        "primary": "#3B82F6",
+        "primary_hover": "#2563EB",
+        "primary_soft": "#EFF6FF",
+        "success": "#10B981",
+        "success_soft": "#ECFDF5",
+        "warning": "#F59E0B",
+        "warning_soft": "#FFFBEB",
+        "danger": "#EF4444",
+        "danger_soft": "#FEF2F2",
+        "info": "#0EA5E9",
+        "sidebar": "#FFFFFF",
+        "sidebar_active": "#EFF6FF",
+        "hover": "#F1F5F9",
+    }
 
-    text = "#0F172A"
-    text_soft = "#475569"
-    text_muted = "#94A3B8"
-    text_inverse = "#FFFFFF"
+    # 深色主题
+    DARK = {
+        "bg": "#0F172A",
+        "surface": "#1E293B",
+        "surface_alt": "#0F172A",
+        "border": "#334155",
+        "border_strong": "#475569",
+        "text": "#F1F5F9",
+        "text_soft": "#CBD5E1",
+        "text_muted": "#64748B",
+        "text_inverse": "#0F172A",
+        "primary": "#60A5FA",
+        "primary_hover": "#3B82F6",
+        "primary_soft": "#1E3A5F",
+        "success": "#34D399",
+        "success_soft": "#064E3B",
+        "warning": "#FBBF24",
+        "warning_soft": "#451A03",
+        "danger": "#F87171",
+        "danger_soft": "#450A0A",
+        "info": "#38BDF8",
+        "sidebar": "#1E293B",
+        "sidebar_active": "#1E3A5F",
+        "hover": "#334155",
+    }
 
-    primary = "#3B82F6"     # 更鲜亮的蓝
-    primary_hover = "#2563EB"
-    primary_soft = "#EFF6FF"
+    _current = LIGHT.copy()
 
-    success = "#10B981"
-    success_soft = "#ECFDF5"
-    warning = "#F59E0B"
-    warning_soft = "#FFFBEB"
-    danger = "#EF4444"
-    danger_soft = "#FEF2F2"
-    info = "#0EA5E9"
+    @classmethod
+    def apply_theme(cls, dark: bool = False) -> None:
+        """切换主题，会更新所有颜色值。"""
+        source = cls.DARK if dark else cls.LIGHT
+        for key, value in source.items():
+            setattr(cls, key, value)
 
-    sidebar = "#FFFFFF"
-    sidebar_active = "#EFF6FF"
-    hover = "#F1F5F9"
+    # 初始化默认浅色
+    bg = LIGHT["bg"]
+    surface = LIGHT["surface"]
+    surface_alt = LIGHT["surface_alt"]
+    border = LIGHT["border"]
+    border_strong = LIGHT["border_strong"]
+    text = LIGHT["text"]
+    text_soft = LIGHT["text_soft"]
+    text_muted = LIGHT["text_muted"]
+    text_inverse = LIGHT["text_inverse"]
+    primary = LIGHT["primary"]
+    primary_hover = LIGHT["primary_hover"]
+    primary_soft = LIGHT["primary_soft"]
+    success = LIGHT["success"]
+    success_soft = LIGHT["success_soft"]
+    warning = LIGHT["warning"]
+    warning_soft = LIGHT["warning_soft"]
+    danger = LIGHT["danger"]
+    danger_soft = LIGHT["danger_soft"]
+    info = LIGHT["info"]
+    sidebar = LIGHT["sidebar"]
+    sidebar_active = LIGHT["sidebar_active"]
+    hover = LIGHT["hover"]
 
 
 class F:

@@ -97,6 +97,24 @@ class SettingsPage(tk.Frame):
         self.roots_box = tk.Frame(dir_card.inner, bg=C.surface)
         self.roots_box.pack(fill="x")
 
+        # --- 外观 ---
+        theme_card = Card(wrap)
+        theme_card.pack(fill="x", pady=(S.md, 0))
+        tk.Label(theme_card.inner, text="外观", bg=C.surface, fg=C.text,
+                 font=(F.name(), SIZE_H2, "bold")).pack(anchor="w")
+        theme_row = tk.Frame(theme_card.inner, bg=C.surface)
+        theme_row.pack(fill="x", pady=(S.sm, 0))
+        tk.Label(theme_row, text="深色主题", bg=C.surface, fg=C.text_soft,
+                 font=(F.name(), SIZE_BODY)).pack(side="left")
+        self.theme_var = tk.BooleanVar(value=self.db.get_setting("dark_theme", "0") == "1")
+        theme_chk = tk.Checkbutton(theme_row, text="启用（重启后生效）",
+                                   variable=self.theme_var, bg=C.surface, fg=C.text_muted,
+                                   activebackground=C.surface, activeforeground=C.text,
+                                   selectcolor=C.surface, font=(F.name(), SIZE_SMALL),
+                                   bd=0, highlightthickness=0,
+                                   command=self._toggle_theme)
+        theme_chk.pack(side="left", padx=S.md)
+
         # --- 其它 ---
         misc = Card(wrap)
         misc.pack(fill="x", pady=(S.md, S.lg))
@@ -202,6 +220,11 @@ class SettingsPage(tk.Frame):
 
     def _toggle_trash(self) -> None:
         self.db.set_setting("trash_enabled", "1" if self.trash_var.get() else "0")
+
+    def _toggle_theme(self) -> None:
+        dark = self.theme_var.get()
+        self.db.set_setting("dark_theme", "1" if dark else "0")
+        self.app.toast_msg("已保存，重启应用后生效", "success")
 
     def _open_data(self) -> None:
         try:

@@ -106,6 +106,10 @@ class App:
 
         setup_ttk_styles(self.root)
         self.db = Database()
+        # 读取主题设置
+        from .theme import C as ThemeColors
+        if self.db.get_setting("dark_theme", "0") == "1":
+            ThemeColors.apply_theme(dark=True)
         self.ai = self._make_client()
 
         self._pages: dict[str, tk.Frame] = {}
