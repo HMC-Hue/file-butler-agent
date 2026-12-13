@@ -62,14 +62,14 @@ class Button(tk.Canvas):
     }
 
     def __init__(self, master, text: str, command: Callable | None = None,
-                 kind: str = "primary", width: int | None = None, height: int = 34,
+                 kind: str = "primary", width: int | None = None, height: int = 40,
                  font_size: int = SIZE_BODY, bg: str = C.surface):
         self._kind = kind
         self._fill, self._fg, self._hover_fill = self.STYLES[kind]
         fam = F.name()
         weight = "bold" if kind == "primary" else "normal"
         probe = measure_text(text, font_size, weight)
-        w = width or max(probe + 32, 72)
+        w = width or max(probe + 40, 88)
         super().__init__(master, width=w, height=height, bg=bg,
                          highlightthickness=0, bd=0, cursor="hand2")
         self._text = text

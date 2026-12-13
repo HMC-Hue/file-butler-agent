@@ -5,34 +5,34 @@ import tkinter.font as tkfont
 
 
 class C:
-    """配色。冷灰底 + 单一主色，保证界面统一。"""
+    """配色。浅灰底 + 柔和蓝主色，现代干净。"""
 
-    bg = "#F6F7F9"          # 窗口底色
+    bg = "#F8FAFC"          # 窗口底色（更浅的冷灰）
     surface = "#FFFFFF"     # 卡片
-    surface_alt = "#FBFCFD"
-    border = "#E4E7EC"
-    border_strong = "#D0D5DD"
+    surface_alt = "#F8FAFC"
+    border = "#E2E8F0"
+    border_strong = "#CBD5E1"
 
-    text = "#101828"
-    text_soft = "#475467"
-    text_muted = "#98A2B3"
+    text = "#0F172A"
+    text_soft = "#475569"
+    text_muted = "#94A3B8"
     text_inverse = "#FFFFFF"
 
-    primary = "#2563EB"
-    primary_hover = "#1D4ED8"
-    primary_soft = "#EFF4FF"
+    primary = "#3B82F6"     # 更鲜亮的蓝
+    primary_hover = "#2563EB"
+    primary_soft = "#EFF6FF"
 
-    success = "#12B76A"
-    success_soft = "#ECFDF3"
-    warning = "#F79009"
-    warning_soft = "#FFFAEB"
-    danger = "#F04438"
-    danger_soft = "#FEF3F2"
-    info = "#0BA5EC"
+    success = "#10B981"
+    success_soft = "#ECFDF5"
+    warning = "#F59E0B"
+    warning_soft = "#FFFBEB"
+    danger = "#EF4444"
+    danger_soft = "#FEF2F2"
+    info = "#0EA5E9"
 
     sidebar = "#FFFFFF"
-    sidebar_active = "#EFF4FF"
-    hover = "#F2F4F7"
+    sidebar_active = "#EFF6FF"
+    hover = "#F1F5F9"
 
 
 class F:
@@ -65,29 +65,29 @@ class F:
         return (cls.name(), size, weight)
 
 
-# 字号层级：使用负数字号表示像素，避免 Windows 高 DPI 下被成倍放大
-SIZE_H1 = -22
-SIZE_H2 = -16
-SIZE_BODY = -13
-SIZE_SMALL = -12
-SIZE_TINY = -11
-SIZE_GLYPH = -30
+# 字号层级：负数字号=像素。全面调大，解决"字小"问题
+SIZE_H1 = -28      # 页面主标题
+SIZE_H2 = -19      # 卡片标题
+SIZE_BODY = -15    # 正文
+SIZE_SMALL = -13   # 辅助文字
+SIZE_TINY = -12    # 最小标注
+SIZE_GLYPH = -34   # 空状态图标
 
 
 class S:
-    """间距与圆角，8 的倍数体系。"""
+    """间距与圆角，更透气的体系。"""
 
     xxs = 2
     xs = 4
-    sm = 8
-    md = 12
-    lg = 16
-    xl = 24
-    xxl = 32
+    sm = 10
+    md = 16
+    lg = 20
+    xl = 28
+    xxl = 36
 
-    radius = 10
-    radius_sm = 8
-    card_pad = 18
+    radius = 14       # 卡片大圆角
+    radius_sm = 10    # 按钮/输入框圆角
+    card_pad = 24     # 卡片内边距加大
 
 
 def mix(color_a: str, color_b: str, ratio: float) -> str:

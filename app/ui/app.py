@@ -45,14 +45,14 @@ class NavItem(tk.Frame):
         self.key = key
         self._command = command
         self._active = False
-        self._bar = tk.Frame(self, bg=C.sidebar, width=3)
+        self._bar = tk.Frame(self, bg=C.sidebar, width=4)
         self._bar.pack(side="left", fill="y")
         self._glyph = tk.Label(self, text=glyph, bg=C.sidebar, fg=C.text_muted,
-                               font=(F.name(), SIZE_BODY), width=3)
-        self._glyph.pack(side="left", pady=9)
+                               font=(F.name(), SIZE_H2), width=3)
+        self._glyph.pack(side="left", pady=12)
         self._label = tk.Label(self, text=label, bg=C.sidebar, fg=C.text_soft,
                                font=(F.name(), SIZE_BODY), anchor="w")
-        self._label.pack(side="left", fill="x", expand=True, pady=9)
+        self._label.pack(side="left", fill="x", expand=True, pady=12)
         for widget in (self, self._glyph, self._label, self._bar):
             widget.bind("<Button-1>", lambda e: self._command(self.key))
             widget.bind("<Enter>", self._hover_on)
