@@ -1,4 +1,4 @@
-"""生成《作品说明文档》Word 版（十板块齐全，内嵌截图）。"""
+﻿"""生成《作品说明文档》Word 版（十板块齐全，内嵌截图）。"""
 from __future__ import annotations
 
 import sys
@@ -16,7 +16,7 @@ EAST = "微软雅黑"
 PRIMARY = RGBColor(0x25, 0x63, 0xEB)
 TEXT = RGBColor(0x10, 0x18, 0x28)
 SOFT = RGBColor(0x47, 0x54, 0x67)
-SHOTS = ROOT / "docs" / "shots_v2"
+SHOTS = ROOT / "docs" / "shots_v3"
 
 
 def set_font(run, size=10.5, bold=False, color=TEXT, east=EAST):
@@ -247,3 +247,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
