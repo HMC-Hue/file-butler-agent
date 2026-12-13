@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 依赖与下载缓存（体积大，不入库；用 tools/bootstrap.py 可重建）
+vendor/
+wheels/
+.work/
+.tmp/
+.tmp_test/
+
+# 运行时数据（含 API Key，绝不入库）
+data/
+示例文件夹/
+
+# 打包产物
+build/
+dist/
+*.spec.bak
+installer_output/
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# 保留文档与截图（交付证据）
+!docs/
+!docs/shots/
