@@ -21,6 +21,9 @@ build/
 dist/
 *.spec.bak
 installer_output/
+安装包/FileButler/
+文件管家_安装包.zip
+*.exe
 
 # 系统/编辑器
 .DS_Store
