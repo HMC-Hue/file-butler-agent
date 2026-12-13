@@ -106,7 +106,7 @@ def main():
          10.5, False, SOFT, 12, WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "姓名：崔丽娟　　形态：Windows 桌面应用　　版本：v1.0", 10.5, False, SOFT, 4,
          WD_ALIGN_PARAGRAPH.CENTER)
-    para(doc, "GitHub：（待填写仓库链接）　　演示视频：（待填写链接）", 10, False, SOFT, 12,
+    para(doc, "GitHub：https://github.com/HMC-Hue/file-butler-agent　　演示视频：（待填写链接）", 10, False, SOFT, 12,
          WD_ALIGN_PARAGRAPH.CENTER)
 
     # 1 问题与用户
@@ -185,7 +185,7 @@ def main():
 
     # 5 源码与视频
     h1(doc, "五、源码与视频")
-    para(doc, "GitHub 仓库：（待填写，含三轮迭代提交与标签 v0.1/v0.2/v1.0）")
+    para(doc, "GitHub 仓库：https://github.com/HMC-Hue/file-butler-agent（含三轮迭代提交：v0.1 本地闭环 / v0.2 AI 接入 / v0.3 可读性与打包）")
     para(doc, "演示视频：（待填写，≤3 分钟，本人出声，从安装开始，含一个失败场景）")
 
     # 6 工具说明
