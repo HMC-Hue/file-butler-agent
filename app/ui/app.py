@@ -17,13 +17,22 @@ from .. import paths, scanner
 from ..ai_client import AIClient
 
 
-NAV_ITEMS = [
-    ("overview", "概览", "◈"),
-    ("agent", "AI 整理", "✦"),
-    ("files", "文件索引", "▤"),
-    ("history", "操作历史", "⟲"),
-    ("settings", "设置", "⚙"),
+NAV_GROUPS = [
+    ("整理", [
+        ("overview", "概览", "◈"),
+        ("agent", "AI 整理", "✦"),
+    ]),
+    ("数据", [
+        ("files", "文件索引", "▤"),
+        ("history", "操作历史", "⟲"),
+    ]),
+    ("系统", [
+        ("settings", "设置", "⚙"),
+    ]),
 ]
+
+# 扁平化列表，供快速查找
+NAV_ITEMS = [item for _group, items in NAV_GROUPS for item in items]
 
 
 def enable_dpi_awareness() -> None:
@@ -140,10 +149,15 @@ class App:
         tk.Label(brand, text="文件管家", bg=C.sidebar, fg=C.text,
                  font=(F.name(), SIZE_H2, "bold")).pack(side="left", padx=(10, 0))
 
-        for key, label, glyph in NAV_ITEMS:
-            item = NavItem(side, key, label, glyph, self.show)
-            item.pack(fill="x")
-            self._nav[key] = item
+        for group_name, items in NAV_GROUPS:
+            # 分组标题
+            tk.Label(side, text=group_name, bg=C.sidebar, fg=C.text_muted,
+                     font=(F.name(), SIZE_TINY), anchor="w").pack(fill="x", padx=20,
+                                                                  pady=(14, 4))
+            for key, label, glyph in items:
+                item = NavItem(side, key, label, glyph, self.show)
+                item.pack(fill="x")
+                self._nav[key] = item
 
         # 底部 AI 状态
         status = tk.Frame(side, bg=C.sidebar)

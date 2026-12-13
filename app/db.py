@@ -82,6 +82,20 @@ CREATE TABLE IF NOT EXISTS archive_rules (
     enabled  INTEGER NOT NULL DEFAULT 1,
     UNIQUE(ext)
 );
+
+CREATE TABLE IF NOT EXISTS tags (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    name  TEXT NOT NULL UNIQUE,
+    color TEXT NOT NULL DEFAULT '#3B82F6'
+);
+
+CREATE TABLE IF NOT EXISTS file_tags (
+    file_path TEXT NOT NULL,
+    tag_id    INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+    PRIMARY KEY (file_path, tag_id)
+);
+CREATE INDEX IF NOT EXISTS idx_file_tags_path ON file_tags(file_path);
+CREATE INDEX IF NOT EXISTS idx_file_tags_tag ON file_tags(tag_id);
 """
 
 DEFAULT_SETTINGS = {
@@ -343,3 +357,36 @@ class Database:
             "ON CONFLICT(ext) DO UPDATE SET category=excluded.category, enabled=1",
             (ext.lower().lstrip("."), category),
         )
+
+    # ---------- 标签 ----------
+    def list_tags(self) -> list[dict[str, Any]]:
+        return [dict(r) for r in self.query("SELECT * FROM tags ORDER BY name")]
+
+    def add_tag(self, name: str, color: str = "#3B82F6") -> int:
+        return self.execute(
+            "INSERT OR IGNORE INTO tags(name, color) VALUES (?,?)", (name, color))
+
+    def tag_file(self, file_path: str, tag_id: int) -> None:
+        self.execute(
+            "INSERT OR IGNORE INTO file_tags(file_path, tag_id) VALUES (?,?)",
+            (file_path, tag_id))
+
+    def untag_file(self, file_path: str, tag_id: int) -> None:
+        self.execute(
+            "DELETE FROM file_tags WHERE file_path=? AND tag_id=?", (file_path, tag_id))
+
+    def file_tags(self, file_path: str) -> list[dict[str, Any]]:
+        rows = self.query(
+            "SELECT t.* FROM tags t JOIN file_tags ft ON t.id=ft.tag_id WHERE ft.file_path=?",
+            (file_path,))
+        return [dict(r) for r in rows]
+
+    def files_by_tag(self, tag_id: int) -> list[str]:
+        rows = self.query("SELECT file_path FROM file_tags WHERE tag_id=?", (tag_id,))
+        return [r["file_path"] for r in rows]
+
+    def seed_default_tags(self) -> None:
+        """首次启动时创建几个默认标签。"""
+        for name, color in [("重要", "#EF4444"), ("进行中", "#F59E0B"),
+                            ("已完成", "#10B981"), ("待整理", "#3B82F6")]:
+            self.add_tag(name, color)
