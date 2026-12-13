@@ -153,6 +153,15 @@ class App:
         tk.Label(brand, text="文件管家", bg=C.sidebar, fg=C.text,
                  font=(F.name(), SIZE_H2, "bold")).pack(side="left", padx=(10, 0))
 
+        # 主题切换按钮（右上角，月亮/太阳图标）
+        self.theme_btn = tk.Canvas(brand, width=32, height=32, bg=C.sidebar,
+                                   highlightthickness=0, bd=0, cursor="hand2")
+        self.theme_btn.pack(side="right")
+        self._paint_theme_btn()
+        self.theme_btn.bind("<Button-1>", lambda e: self._toggle_theme())
+        self.theme_btn.bind("<Enter>", lambda e: self.theme_btn.configure(bg=C.hover))
+        self.theme_btn.bind("<Leave>", lambda e: self.theme_btn.configure(bg=C.sidebar))
+
         for group_name, items in NAV_GROUPS:
             # 分组标题
             tk.Label(side, text=group_name, bg=C.sidebar, fg=C.text_muted,
@@ -186,6 +195,44 @@ class App:
         self.status_dot.delete("all")
         self.status_dot.create_oval(0, 0, 8, 8, fill=color, outline="")
         self.status_label.configure(text="AI 已连接" if ok else "未配置 API Key")
+
+    def _paint_theme_btn(self) -> None:
+        """画主题切换按钮：深色显示太阳，浅色显示月亮。"""
+        self.theme_btn.delete("all")
+        dark = self.db.get_setting("dark_theme", "0") == "1"
+        glyph = "☀" if dark else "☾"
+        self.theme_btn.create_text(16, 16, text=glyph, fill=C.text_soft,
+                                   font=(F.name(), SIZE_H2))
+
+    def _toggle_theme(self) -> None:
+        """立即切换主题，不用重启。"""
+        from .theme import C as ThemeColors
+        dark = self.db.get_setting("dark_theme", "0") == "1"
+        new_dark = not dark
+        self.db.set_setting("dark_theme", "1" if new_dark else "0")
+        ThemeColors.apply_theme(dark=new_dark)
+        self._paint_theme_btn()
+        # 刷新所有界面
+        self._refresh_all_widgets(self.root)
+        # 重新渲染当前页面
+        if self._current:
+            page = self._pages.get(self._current)
+            if page and hasattr(page, "on_show"):
+                page.on_show()
+        self.toast_msg("已切换到深色" if new_dark else "已切换到浅色", "success")
+
+    def _refresh_all_widgets(self, widget) -> None:
+        """递归刷新所有控件的颜色。"""
+        from .theme import C as ThemeColors
+        try:
+            if isinstance(widget, (tk.Frame, tk.Label, tk.Canvas, tk.Text)):
+                widget.configure(bg=ThemeColors.surface if isinstance(widget, (tk.Frame, tk.Label)) else ThemeColors.surface)
+            if isinstance(widget, tk.Label):
+                widget.configure(fg=ThemeColors.text)
+        except Exception:
+            pass
+        for child in widget.winfo_children():
+            self._refresh_all_widgets(child)
 
     def _post_start(self) -> None:
         if self.db.get_setting("onboarded", "0") != "1":
