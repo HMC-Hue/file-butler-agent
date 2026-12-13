@@ -62,7 +62,7 @@ class Button(tk.Canvas):
     }
 
     def __init__(self, master, text: str, command: Callable | None = None,
-                 kind: str = "primary", width: int | None = None, height: int = 40,
+                 kind: str = "primary", width: int | None = None, height: int = 48,
                  font_size: int = SIZE_BODY, bg: str = C.surface):
         self._kind = kind
         self._fill, self._fg, self._hover_fill = self.STYLES[kind]
@@ -144,15 +144,15 @@ class Input(tk.Frame):
                  show: str | None = None, bg: str = C.surface, font_size: int = SIZE_BODY):
         super().__init__(master, bg=bg)
         self._show = show or ""
-        self._canvas = tk.Canvas(self, height=36, width=width, bg=bg,
+        self._canvas = tk.Canvas(self, height=48, width=width, bg=bg,
                                  highlightthickness=0, bd=0)
         self._canvas.pack(fill="x", expand=True)
         self.var = tk.StringVar()
         self.entry = tk.Entry(self._canvas, textvariable=self.var, bd=0,
                               bg=C.surface, fg=C.text, font=(F.name(), font_size),
                               insertbackground=C.primary, show=self._show)
-        self._win = self._canvas.create_window(12, 18, anchor="w", window=self.entry,
-                                               width=width - 24, height=22)
+        self._win = self._canvas.create_window(14, 24, anchor="w", window=self.entry,
+                                               width=width - 28, height=28)
         self._placeholder = placeholder
         self._show_placeholder = False
         self._canvas.bind("<Configure>", self._redraw)
@@ -183,14 +183,14 @@ class Input(tk.Frame):
 
     def _redraw(self, focused: bool = False, _evt=None) -> None:
         w = self._canvas.winfo_width() or int(self._canvas["width"])
-        h = 36
+        h = 48
         self._canvas.delete("deco")
         outline = C.primary if focused else C.border
         self._canvas.create_polygon(round_rect_points(0, 0, w, h, S.radius_sm),
                                     smooth=True, fill=C.surface, outline=outline,
                                     width=1.5 if focused else 1, tags="deco")
-        self._canvas.coords(self._win, 12, 18)
-        self._canvas.itemconfigure(self._win, width=max(w - 24, 20))
+        self._canvas.coords(self._win, 14, 24)
+        self._canvas.itemconfigure(self._win, width=max(w - 28, 20))
         self._canvas.tag_lower("deco")
 
     def get(self) -> str:
@@ -406,7 +406,7 @@ def setup_ttk_styles(root: tk.Misc) -> None:
     except tk.TclError:
         pass
     style.configure("Treeview", background=C.surface, fieldbackground=C.surface,
-                    foreground=C.text, rowheight=30, borderwidth=0,
+                    foreground=C.text, rowheight=40, borderwidth=0,
                     font=(F.name(), SIZE_SMALL))
     style.configure("Treeview.Heading", background=C.surface_alt, foreground=C.text_soft,
                     font=(F.name(), SIZE_SMALL, "bold"), borderwidth=0, relief="flat")

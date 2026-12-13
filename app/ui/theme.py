@@ -65,13 +65,13 @@ class F:
         return (cls.name(), size, weight)
 
 
-# 字号层级：负数字号=像素。全面调大，解决"字小"问题
-SIZE_H1 = -28      # 页面主标题
-SIZE_H2 = -19      # 卡片标题
-SIZE_BODY = -15    # 正文
-SIZE_SMALL = -13   # 辅助文字
-SIZE_TINY = -12    # 最小标注
-SIZE_GLYPH = -34   # 空状态图标
+# 字号层级：负数字号=像素。对标 DeepSeek Harness 的大号清晰字体
+SIZE_H1 = -34      # 页面主标题（很大）
+SIZE_H2 = -24      # 卡片标题
+SIZE_BODY = -19    # 正文（清晰易读）
+SIZE_SMALL = -16   # 辅助文字
+SIZE_TINY = -14    # 最小标注（也不费眼）
+SIZE_GLYPH = -40   # 空状态图标
 
 
 class S:

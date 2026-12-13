@@ -49,10 +49,10 @@ class NavItem(tk.Frame):
         self._bar.pack(side="left", fill="y")
         self._glyph = tk.Label(self, text=glyph, bg=C.sidebar, fg=C.text_muted,
                                font=(F.name(), SIZE_H2), width=3)
-        self._glyph.pack(side="left", pady=12)
+        self._glyph.pack(side="left", pady=16)
         self._label = tk.Label(self, text=label, bg=C.sidebar, fg=C.text_soft,
                                font=(F.name(), SIZE_BODY), anchor="w")
-        self._label.pack(side="left", fill="x", expand=True, pady=12)
+        self._label.pack(side="left", fill="x", expand=True, pady=16)
         for widget in (self, self._glyph, self._label, self._bar):
             widget.bind("<Button-1>", lambda e: self._command(self.key))
             widget.bind("<Enter>", self._hover_on)
@@ -86,8 +86,8 @@ class App:
         enable_dpi_awareness()
         self.root = tk.Tk()
         self.root.title("文件管家 · 桌面文件整理助手")
-        self.root.geometry("1180x760")
-        self.root.minsize(1020, 660)
+        self.root.geometry("1360x860")
+        self.root.minsize(1200, 760)
         self.root.configure(bg=C.bg)
 
         setup_ttk_styles(self.root)
@@ -119,7 +119,7 @@ class App:
         shell.pack(fill="both", expand=True)
 
         # 侧边栏
-        side = tk.Frame(shell, bg=C.sidebar, width=196)
+        side = tk.Frame(shell, bg=C.sidebar, width=230)
         side.pack(side="left", fill="y")
         side.pack_propagate(False)
         tk.Frame(shell, bg=C.border, width=1).pack(side="left", fill="y")
