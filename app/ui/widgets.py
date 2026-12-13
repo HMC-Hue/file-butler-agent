@@ -243,23 +243,44 @@ class Badge(tk.Canvas):
 
 
 class EmptyState(tk.Frame):
-    """空状态：图形 + 一句话说明 + 可选操作按钮，替换一片空白。"""
+    """空状态：大图标 + 标题 + 分步引导 + 操作按钮，更友好。"""
 
     def __init__(self, master, title: str, hint: str = "", glyph: str = "◍",
                  action: str | None = None, command: Callable | None = None,
-                 bg: str = C.surface):
+                 bg: str = C.surface, steps: list[str] | None = None):
         super().__init__(master, bg=bg)
         box = tk.Frame(self, bg=bg)
         box.pack(expand=True)
-        tk.Label(box, text=glyph, bg=bg, fg=C.border_strong,
-                 font=(F.name(), SIZE_GLYPH)).pack()
-        tk.Label(box, text=title, bg=bg, fg=C.text_soft,
-                 font=(F.name(), SIZE_BODY, "bold")).pack(pady=(8, 0))
+        # 大图标，带浅色圆形背景
+        icon_bg = tk.Canvas(box, width=100, height=100, bg=bg,
+                            highlightthickness=0, bd=0)
+        icon_bg.pack()
+        icon_bg.create_oval(0, 0, 100, 100, fill=C.primary_soft, outline="")
+        icon_bg.create_text(50, 50, text=glyph, fill=C.primary,
+                            font=(F.name(), SIZE_GLYPH))
+        tk.Label(box, text=title, bg=bg, fg=C.text,
+                 font=(F.name(), SIZE_H2, "bold")).pack(pady=(16, 0))
         if hint:
-            tk.Label(box, text=hint, bg=bg, fg=C.text_muted,
-                     font=(F.name(), SIZE_SMALL)).pack(pady=(4, 0))
+            tk.Label(box, text=hint, bg=bg, fg=C.text_soft,
+                     font=(F.name(), SIZE_BODY)).pack(pady=(8, 0))
+        # 分步引导
+        if steps:
+            step_box = tk.Frame(box, bg=bg)
+            step_box.pack(pady=(16, 0))
+            for i, step in enumerate(steps, 1):
+                row = tk.Frame(step_box, bg=bg)
+                row.pack(anchor="w", pady=4)
+                # 步骤序号圆点
+                num = tk.Canvas(row, width=24, height=24, bg=bg,
+                                highlightthickness=0, bd=0)
+                num.pack(side="left")
+                num.create_oval(0, 0, 24, 24, fill=C.primary, outline="")
+                num.create_text(12, 12, text=str(i), fill=C.text_inverse,
+                                font=(F.name(), SIZE_TINY, "bold"))
+                tk.Label(row, text=step, bg=bg, fg=C.text_soft,
+                         font=(F.name(), SIZE_SMALL)).pack(side="left", padx=(8, 0))
         if action and command:
-            Button(box, action, command, kind="subtle").pack(pady=(14, 0))
+            Button(box, action, command, kind="primary").pack(pady=(20, 0))
 
 
 class Toast(tk.Frame):
@@ -289,27 +310,38 @@ class Toast(tk.Frame):
 
 
 class StatCard(tk.Frame):
-    """概览数字卡片。"""
+    """概览数字卡片：彩色图标+大数字+渐变背景，更有层次。"""
+
+    ICONS = {"info": "▤", "success": "✓", "warning": "⚠", "danger": "✕"}
 
     def __init__(self, master, label: str, value: str, hint: str = "",
                  tone: str = "info", bg: str = C.surface):
         super().__init__(master, bg=C.bg)
+        accent = {"info": C.primary, "success": C.success,
+                  "warning": C.warning, "danger": C.danger}.get(tone, C.primary)
+        soft = {"info": C.primary_soft, "success": C.success_soft,
+                "warning": C.warning_soft, "danger": C.danger_soft}.get(tone, C.primary_soft)
         card = tk.Frame(self, bg=bg, highlightbackground=C.border, highlightthickness=1)
         card.pack(fill="both", expand=True)
         inner = tk.Frame(card, bg=bg)
-        inner.pack(fill="both", expand=True, padx=16, pady=14)
-        accent = {"info": C.primary, "success": C.success,
-                  "warning": C.warning, "danger": C.danger}.get(tone, C.primary)
+        inner.pack(fill="both", expand=True, padx=20, pady=18)
+        # 顶部：彩色图标 + 标签
         top = tk.Frame(inner, bg=bg)
         top.pack(fill="x")
-        tk.Frame(top, bg=accent, width=3, height=14).pack(side="left")
+        icon = tk.Canvas(top, width=36, height=36, bg=bg,
+                         highlightthickness=0, bd=0)
+        icon.pack(side="left")
+        icon.create_oval(0, 0, 36, 36, fill=soft, outline="")
+        icon.create_text(18, 18, text=self.ICONS.get(tone, "▤"), fill=accent,
+                         font=(F.name(), SIZE_BODY, "bold"))
         tk.Label(top, text=label, bg=bg, fg=C.text_soft,
-                 font=(F.name(), SIZE_SMALL)).pack(side="left", padx=(8, 0))
+                 font=(F.name(), SIZE_BODY)).pack(side="left", padx=(12, 0))
+        # 大数字
         tk.Label(inner, text=value, bg=bg, fg=C.text,
-                 font=(F.name(), SIZE_H1, "bold")).pack(anchor="w", pady=(6, 0))
+                 font=(F.name(), -36, "bold")).pack(anchor="w", pady=(12, 0))
         if hint:
             tk.Label(inner, text=hint, bg=bg, fg=C.text_muted,
-                     font=(F.name(), SIZE_TINY)).pack(anchor="w")
+                     font=(F.name(), SIZE_SMALL)).pack(anchor="w", pady=(4, 0))
 
 
 class BarChart(tk.Canvas):

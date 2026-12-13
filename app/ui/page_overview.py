@@ -69,8 +69,11 @@ class OverviewPage(tk.Frame):
         if not cats:
             EmptyState(left.inner,
                        "还没有文件数据",
-                       "先在「设置」里添加一个文件夹，然后重新扫描。",
-                       glyph="▤").pack(fill="both", expand=True, pady=S.lg)
+                       "三步开始你的第一次整理",
+                       glyph="▤",
+                       steps=["去「设置」添加一个要整理的文件夹",
+                              "回到这里点「重新扫描」",
+                              "到「AI 整理」用一句话开始整理"]).pack(fill="both", expand=True, pady=S.lg)
         else:
             row = tk.Frame(left.inner, bg=C.surface)
             row.pack(fill="both", expand=True)
