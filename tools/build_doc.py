@@ -16,7 +16,7 @@ EAST = "微软雅黑"
 PRIMARY = RGBColor(0x25, 0x63, 0xEB)
 TEXT = RGBColor(0x10, 0x18, 0x28)
 SOFT = RGBColor(0x47, 0x54, 0x67)
-SHOTS = ROOT / "docs" / "shots"
+SHOTS = ROOT / "docs" / "shots_v2"
 
 
 def set_font(run, size=10.5, bold=False, color=TEXT, east=EAST):
