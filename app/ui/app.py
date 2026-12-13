@@ -86,8 +86,13 @@ class App:
         enable_dpi_awareness()
         self.root = tk.Tk()
         self.root.title("文件管家 · 桌面文件整理助手")
-        self.root.geometry("1360x860")
-        self.root.minsize(1200, 760)
+        # 启动即最大化，占满屏幕，像 DeepSeek Harness 那样大气
+        try:
+            self.root.state("zoomed")
+        except tk.TclError:
+            # 非 Windows 平台用属性方式最大化
+            self.root.attributes("-zoomed", True)
+        self.root.minsize(1280, 800)
         self.root.configure(bg=C.bg)
 
         setup_ttk_styles(self.root)
