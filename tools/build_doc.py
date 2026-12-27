@@ -1,4 +1,4 @@
-﻿"""生成《作品说明文档》Word 版（十板块齐全，内嵌截图）。"""
+"""生成《作品说明文档》Word 版（十板块齐全，内嵌截图）。"""
 from __future__ import annotations
 
 import sys
@@ -16,7 +16,7 @@ EAST = "微软雅黑"
 PRIMARY = RGBColor(0x25, 0x63, 0xEB)
 TEXT = RGBColor(0x10, 0x18, 0x28)
 SOFT = RGBColor(0x47, 0x54, 0x67)
-SHOTS = ROOT / "docs" / "shots_v3"
+SHOTS = ROOT / "docs" / "shots_final"
 
 
 def set_font(run, size=10.5, bold=False, color=TEXT, east=EAST):
@@ -104,7 +104,7 @@ def main():
     para(doc, "文件管家 · 桌面文件整理助手", 16, True, PRIMARY, 4, WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "用一句话让 AI 帮你把乱掉的文件整理清楚：先勘察、再给方案、确认后执行、可撤销。",
          10.5, False, SOFT, 12, WD_ALIGN_PARAGRAPH.CENTER)
-    para(doc, "姓名：崔丽娟　　形态：Windows 桌面应用　　版本：v1.0", 10.5, False, SOFT, 4,
+    para(doc, "姓名：崔丽娟　　形态：Windows 桌面应用　　版本：v1.1", 10.5, False, SOFT, 4,
          WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "GitHub：https://github.com/HMC-Hue/file-butler-agent　　演示视频：（待填写链接）", 10, False, SOFT, 12,
          WD_ALIGN_PARAGRAPH.CENTER)
@@ -130,9 +130,9 @@ def main():
         ["撤销、统计图表、设置、示例数据", "多用户、图像 / 语音识别"],
     ])
     h2(doc, "2.3 功能结构")
-    para(doc, "五个模块：① 概览与扫描 ② AI 整理（核心）③ 文件索引 ④ 操作历史 ⑤ 设置。模块间通过 SQLite 共享数据：扫描写入 files，AI 读取 files 生成 tasks/task_steps，执行写入 operations，历史读取 operations 撤销。")
+    para(doc, "五个模块：① 概览与扫描 ② AI 整理（核心）③ 文件索引（搜索、标签、预览）④ 操作历史 ⑤ 设置。模块间通过 SQLite 共享数据：扫描写入 files，AI 读取 files 生成 tasks/task_steps，执行写入 operations，历史读取 operations 撤销；标签和文件标签关联用于分类检索。")
     h2(doc, "2.4 界面与导航")
-    para(doc, "左侧固定导航切换 5 个主界面；视觉规范集中在 app/ui/theme.py：单一主色 #2563EB、微软雅黑、8px 间距体系、卡片白底细边框。空状态与错误提示位置见下表。")
+    para(doc, "左侧导航按「整理 / 数据 / 系统」分组，切换 5 个主界面；视觉规范集中在 app/ui/theme.py：大字号微软雅黑、统一间距与圆角、浅色/深色双主题，左上角太阳/月亮按钮即时切换。空状态与错误提示位置见下表。")
     table(doc, ["界面", "空状态", "错误提示"], [
         ["概览", "无文件→引导添加文件夹", "扫描失败提示"],
         ["AI 整理", "无计划→引导输入", "未配 Key / 断网 / 规划失败"],
@@ -140,7 +140,7 @@ def main():
         ["操作历史", "无批次→引导整理", "撤销失败逐条提示"],
         ["设置", "无授权目录→引导添加", "Key 无效 / 连接失败"],
     ])
-    h2(doc, "2.5 数据设计（7 张表）")
+    h2(doc, "2.5 数据设计（9 张表）")
     table(doc, ["表", "主要字段", "作用"], [
         ["settings", "key, value", "API Key / 模型 / 开关"],
         ["scan_roots", "path, enabled", "授权目录白名单"],
@@ -149,6 +149,8 @@ def main():
         ["task_steps", "tool, args_json, status", "计划步骤与结果"],
         ["operations", "op_type, src, dst, status", "实际操作（撤销依据）"],
         ["archive_rules", "ext, category", "扩展名→分类映射"],
+        ["tags", "name, color", "标签名称与颜色"],
+        ["file_tags", "file_path, tag_id", "文件与标签的多对多关联"],
     ])
     h2(doc, "2.6 AI 流程设计")
     para(doc, "核心环节 = 理解指令并生成整理计划。模型 = DeepSeek deepseek-chat（function calling）。")
@@ -167,13 +169,14 @@ def main():
 
     # 3 方案与功能
     h1(doc, "三、方案与功能（附界面截图）")
-    para(doc, "最终做成一个可安装的 Windows 桌面应用，五个模块全部可用，无假按钮、无占位页。")
+    para(doc, "最终做成一个可安装的 Windows 桌面应用，五个模块全部可用，支持文件标签、文本预览、深浅主题即时切换，无假按钮、无占位页。")
     shot(doc, "01_overview.png", "图1 概览：指标卡 + 分类环形图 + 扩展名条形图 + 最近整理")
     shot(doc, "02_agent_plan.png", "图2 AI 整理：一句话指令 → 计划步骤列表（可逐条勾选）→ 确认执行")
     shot(doc, "03_agent_result.png", "图3 执行结果：逐步成功/失败回显 + 批次号 + 去撤销")
-    shot(doc, "04_files.png", "图4 文件索引：搜索 / 分类 / 相对路径 / 双击定位")
+    shot(doc, "04_files.png", "图4 文件索引：搜索 / 标签筛选 / 文本预览 / 双击定位")
     shot(doc, "05_history.png", "图5 操作历史：批次留痕 + 一键撤销")
     shot(doc, "06_settings.png", "图6 设置：API Key / 模型 / 授权目录 / 回收站 / 示例文件夹")
+    shot(doc, "07_dark.png", "图7 深色主题：左上角按钮即时切换，无需重启")
 
     # 4 安装与运行
     h1(doc, "四、安装与运行")
@@ -193,7 +196,7 @@ def main():
     table(doc, ["工具 / 技术", "用来做什么", "为什么选它"], [
         ["Python 3.12 标准库", "tkinter 界面 / sqlite3 数据 / urllib 网络", "零第三方依赖、稳定、可打包"],
         ["DeepSeek deepseek-chat", "理解指令、只读勘察、生成计划", "中文好、便宜、function calling"],
-        ["PyInstaller", "打包 exe", "单文件分发、无需用户装 Python"],
+        ["PyInstaller", "打包 exe", "目录式分发、无需用户装 Python"],
         ["tools/bootstrap.py", "下载解包依赖（开发期）", "沙箱限制 pip，自写引导"],
         ["tools/smoke_test.py", "12 项链路自测", "保证闭环可靠"],
         ["tools/demo_shots.py", "生成示例数据+截图", "文档与视频证据"],
@@ -226,8 +229,11 @@ def main():
         ["AI 整理", "计划确认/勾选", "已完成", "未确认不动文件"],
         ["AI 整理", "离线规则整理", "已完成", "断网兜底"],
         ["文件索引", "搜索/定位", "已完成", "无结果有空状态"],
+        ["文件索引", "文本预览", "已完成", "选中文件右侧显示内容"],
+        ["文件索引", "标签与筛选", "已完成", "tags/file_tags 两张关联表"],
         ["操作历史", "批次留痕", "已完成", ""],
         ["操作历史", "一键撤销", "已完成", "逆序还原"],
+        ["外观", "深浅主题切换", "已完成", "左上角按钮即时切换"],
         ["设置", "Key/模型/目录", "已完成", "Key 仅存本机"],
         ["设置", "示例文件夹", "已完成", "冷启动自带"],
         ["打包", "exe+安装程序", "已完成", "onedir 打包+安装向导，已验证安装启动"],
@@ -237,8 +243,8 @@ def main():
     # 10 复盘
     h1(doc, "十、复盘")
     para(doc, "能力变化：从「让 AI 写代码」到「先设计闭环、再让 AI 实现、用测试与截图审查验收」；理解了 Agent 控制权划分（模型决策/代码约束/用户确认）与本地数据安全设计。")
-    para(doc, "仍存在的问题：仅 Windows；超大目录需分批；AI 规划质量依赖提示词与清单长度；打包与真机验证待完成。")
-    para(doc, "下一步计划：完成打包与另一台电脑验证；找 3 位同学试用收集反馈；补充文件夹级操作与更细的课程归档规则；完善权限与安全说明。")
+    para(doc, "仍存在的问题：仅 Windows；超大目录需分批；AI 规划质量依赖提示词与清单长度；真实 DeepSeek 调用仍需本人配置 Key 后验证。")
+    para(doc, "下一步计划：本人录制演示视频；在另一台电脑安装验证；找 3 位同学试用收集反馈；补充文件夹级操作与更细的课程归档规则。")
 
     out = ROOT / "docs" / "作品说明文档.docx"
     doc.save(out)
@@ -247,4 +253,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

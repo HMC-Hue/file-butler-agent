@@ -54,18 +54,22 @@ class Card(tk.Frame):
 class Button(tk.Canvas):
     """圆角按钮，支持 primary / ghost / danger / subtle 四种风格。"""
 
-    STYLES = {
-        "primary": (C.primary, C.text_inverse, C.primary_hover),
-        "ghost": (C.surface, C.text_soft, C.hover),
-        "danger": (C.danger, C.text_inverse, mix(C.danger, "#000000", 0.12)),
-        "subtle": (C.primary_soft, C.primary, mix(C.primary_soft, C.primary, 0.12)),
-    }
+    @staticmethod
+    def _style(kind: str) -> tuple[str, str, str]:
+        """按当前主题取色，避免把浅色值缓存到类定义里。"""
+        return {
+            "primary": (C.primary, C.text_inverse, C.primary_hover),
+            "ghost": (C.surface, C.text_soft, C.hover),
+            "danger": (C.danger, C.text_inverse, mix(C.danger, "#000000", 0.12)),
+            "subtle": (C.primary_soft, C.primary, mix(C.primary_soft, C.primary, 0.12)),
+        }[kind]
 
     def __init__(self, master, text: str, command: Callable | None = None,
                  kind: str = "primary", width: int | None = None, height: int = 48,
-                 font_size: int = SIZE_BODY, bg: str = C.surface):
+                 font_size: int = SIZE_BODY, bg: str | None = None):
+        bg = C.surface if bg is None else bg
         self._kind = kind
-        self._fill, self._fg, self._hover_fill = self.STYLES[kind]
+        self._fill, self._fg, self._hover_fill = self._style(kind)
         fam = F.name()
         weight = "bold" if kind == "primary" else "normal"
         probe = measure_text(text, font_size, weight)
@@ -103,7 +107,7 @@ class Button(tk.Canvas):
 
     def set_enabled(self, enabled: bool) -> None:
         self.configure(cursor="hand2" if enabled else "arrow")
-        self._fill = self.STYLES[self._kind][0] if enabled else C.border_strong
+        self._fill = self._style(self._kind)[0] if enabled else C.border_strong
         self._paint(self._fill)
         self._command = self._command if enabled else None
 
@@ -120,7 +124,9 @@ class IconButton(tk.Canvas):
     """只显示图标的方形按钮。"""
 
     def __init__(self, master, glyph: str, command: Callable | None = None,
-                 size: int = 28, bg: str = C.surface, fg: str = C.text_muted):
+                 size: int = 28, bg: str | None = None, fg: str | None = None):
+        bg = C.surface if bg is None else bg
+        fg = C.text_muted if fg is None else fg
         super().__init__(master, width=size, height=size, bg=bg,
                          highlightthickness=0, bd=0, cursor="hand2")
         self._glyph, self._command, self._fg = glyph, command, fg
@@ -141,7 +147,8 @@ class Input(tk.Frame):
     """带圆角边框与占位提示的单行输入框。"""
 
     def __init__(self, master, placeholder: str = "", width: int = 240,
-                 show: str | None = None, bg: str = C.surface, font_size: int = SIZE_BODY):
+                 show: str | None = None, bg: str | None = None, font_size: int = SIZE_BODY):
+        bg = C.surface if bg is None else bg
         super().__init__(master, bg=bg)
         self._show = show or ""
         self._canvas = tk.Canvas(self, height=48, width=width, bg=bg,
@@ -213,7 +220,8 @@ class SearchBox(Input):
 class SectionTitle(tk.Frame):
     """区块标题：主标题 + 可选副标题。"""
 
-    def __init__(self, master, title: str, subtitle: str = "", bg: str = C.bg):
+    def __init__(self, master, title: str, subtitle: str = "", bg: str | None = None):
+        bg = C.bg if bg is None else bg
         super().__init__(master, bg=bg)
         tk.Label(self, text=title, bg=bg, fg=C.text,
                  font=(F.name(), SIZE_H1, "bold")).pack(anchor="w")
@@ -225,16 +233,16 @@ class SectionTitle(tk.Frame):
 class Badge(tk.Canvas):
     """状态小标签。"""
 
-    TONES = {
-        "success": (C.success_soft, C.success),
-        "warning": (C.warning_soft, C.warning),
-        "danger": (C.danger_soft, C.danger),
-        "info": (C.primary_soft, C.primary),
-        "neutral": (C.hover, C.text_soft),
-    }
-
-    def __init__(self, master, text: str, tone: str = "neutral", bg: str = C.surface):
-        fill, fg = self.TONES.get(tone, self.TONES["neutral"])
+    def __init__(self, master, text: str, tone: str = "neutral", bg: str | None = None):
+        bg = C.surface if bg is None else bg
+        tones = {
+            "success": (C.success_soft, C.success),
+            "warning": (C.warning_soft, C.warning),
+            "danger": (C.danger_soft, C.danger),
+            "info": (C.primary_soft, C.primary),
+            "neutral": (C.hover, C.text_soft),
+        }
+        fill, fg = tones.get(tone, tones["neutral"])
         w = measure_text(text, SIZE_TINY) + 18
         super().__init__(master, width=w, height=20, bg=bg, highlightthickness=0, bd=0)
         self.create_polygon(round_rect_points(0, 0, w, 20, 10), smooth=True,
@@ -247,7 +255,8 @@ class EmptyState(tk.Frame):
 
     def __init__(self, master, title: str, hint: str = "", glyph: str = "◍",
                  action: str | None = None, command: Callable | None = None,
-                 bg: str = C.surface, steps: list[str] | None = None):
+                 bg: str | None = None, steps: list[str] | None = None):
+        bg = C.surface if bg is None else bg
         super().__init__(master, bg=bg)
         box = tk.Frame(self, bg=bg)
         box.pack(expand=True)
@@ -315,7 +324,8 @@ class StatCard(tk.Frame):
     ICONS = {"info": "▤", "success": "✓", "warning": "⚠", "danger": "✕"}
 
     def __init__(self, master, label: str, value: str, hint: str = "",
-                 tone: str = "info", bg: str = C.surface):
+                 tone: str = "info", bg: str | None = None):
+        bg = C.surface if bg is None else bg
         super().__init__(master, bg=C.bg)
         accent = {"info": C.primary, "success": C.success,
                   "warning": C.warning, "danger": C.danger}.get(tone, C.primary)
@@ -347,7 +357,8 @@ class StatCard(tk.Frame):
 class BarChart(tk.Canvas):
     """横向条形图，用于分类统计。"""
 
-    def __init__(self, master, height: int = 180, bg: str = C.surface):
+    def __init__(self, master, height: int = 180, bg: str | None = None):
+        bg = C.surface if bg is None else bg
         super().__init__(master, height=height, bg=bg, highlightthickness=0, bd=0)
         self._height = height
         self._data: list[tuple[str, int]] = []
@@ -385,7 +396,8 @@ class DonutChart(tk.Canvas):
 
     PALETTE = ["#2563EB", "#12B76A", "#F79009", "#7A5AF8", "#0BA5EC", "#F04438", "#98A2B3"]
 
-    def __init__(self, master, size: int = 148, bg: str = C.surface):
+    def __init__(self, master, size: int = 148, bg: str | None = None):
+        bg = C.surface if bg is None else bg
         super().__init__(master, width=size, height=size, bg=bg,
                          highlightthickness=0, bd=0)
         self._size = size

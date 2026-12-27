@@ -93,6 +93,10 @@ class App:
 
     def __init__(self) -> None:
         enable_dpi_awareness()
+        self.db = Database()
+        # 先应用主题，再创建窗口和 ttk 样式，保证首屏颜色一致。
+        from .theme import C as ThemeColors
+        ThemeColors.apply_theme(dark=self.db.get_setting("dark_theme", "0") == "1")
         self.root = tk.Tk()
         self.root.title("文件管家 · 桌面文件整理助手")
         # 启动即最大化，占满屏幕，像 DeepSeek Harness 那样大气
@@ -105,11 +109,6 @@ class App:
         self.root.configure(bg=C.bg)
 
         setup_ttk_styles(self.root)
-        self.db = Database()
-        # 读取主题设置
-        from .theme import C as ThemeColors
-        if self.db.get_setting("dark_theme", "0") == "1":
-            ThemeColors.apply_theme(dark=True)
         self.ai = self._make_client()
 
         self._pages: dict[str, tk.Frame] = {}
@@ -211,28 +210,33 @@ class App:
         new_dark = not dark
         self.db.set_setting("dark_theme", "1" if new_dark else "0")
         ThemeColors.apply_theme(dark=new_dark)
-        self._paint_theme_btn()
-        # 刷新所有界面
-        self._refresh_all_widgets(self.root)
-        # 重新渲染当前页面
-        if self._current:
-            page = self._pages.get(self._current)
-            if page and hasattr(page, "on_show"):
-                page.on_show()
-        self.toast_msg("已切换到深色" if new_dark else "已切换到浅色", "success")
+        current = self._current or "overview"
+        # 保留尚未提交的指令草稿，避免切换主题时丢失用户输入。
+        draft = None
+        old_page = self._pages.get(current)
+        if old_page is not None and hasattr(old_page, "entry"):
+            try:
+                draft = old_page.entry.get("1.0", "end").strip()
+            except Exception:  # noqa: BLE001
+                draft = None
 
-    def _refresh_all_widgets(self, widget) -> None:
-        """递归刷新所有控件的颜色。"""
-        from .theme import C as ThemeColors
-        try:
-            if isinstance(widget, (tk.Frame, tk.Label, tk.Canvas, tk.Text)):
-                widget.configure(bg=ThemeColors.surface if isinstance(widget, (tk.Frame, tk.Label)) else ThemeColors.surface)
-            if isinstance(widget, tk.Label):
-                widget.configure(fg=ThemeColors.text)
-        except Exception:
-            pass
-        for child in widget.winfo_children():
-            self._refresh_all_widgets(child)
+        # tkinter 控件在创建时读取颜色。重建界面比递归改背景更可靠，
+        # 不会把侧边栏、次级文字、输入框和图表留在旧主题里。
+        for child in self.root.winfo_children():
+            child.destroy()
+        self._pages.clear()
+        self._nav.clear()
+        self._current = None
+        self.root.configure(bg=C.bg)
+        setup_ttk_styles(self.root)
+        self._build()
+        self.show(current)
+        if draft and current == "agent":
+            page = self._pages.get(current)
+            if page is not None and hasattr(page, "entry"):
+                page.entry.delete("1.0", "end")
+                page.entry.insert("1.0", draft)
+        self.toast_msg("已切换到深色" if new_dark else "已切换到浅色", "success")
 
     def _post_start(self) -> None:
         if self.db.get_setting("onboarded", "0") != "1":

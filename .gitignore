@@ -21,6 +21,7 @@ build/
 dist/
 *.spec.bak
 installer_output/
+.submission/
 安装包/FileButler/
 文件管家_安装包.zip
 *.exe

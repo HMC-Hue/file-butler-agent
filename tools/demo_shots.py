@@ -28,7 +28,8 @@ def main() -> int:
     print(f"示例文件夹：{demo_root}")
 
     app = App()
-    app.root.geometry("1180x760+60+40")
+    app.root.state("normal")
+    app.root.geometry("1360x860+40+20")
     app.db.add_root(str(demo_root), "示例文件夹")
     result = scanner.rescan(app.db)
     print(f"扫描完成：{result['files']} 个文件")
@@ -81,6 +82,20 @@ def main() -> int:
     # 4 文件索引（重新扫描后）
     scanner.rescan(app.db)
     app.show("files")
+    files_page = app._pages["files"]
+    app.db.seed_default_tags()
+    markdown = next((f for f in app.db.list_files() if f["ext"] == "md"), None)
+    if markdown:
+        tag = next((t for t in app.db.list_tags() if t["name"] == "重要"), None)
+        if tag:
+            app.db.tag_file(markdown["path"], tag["id"])
+        files_page._load()
+        for item in files_page.tree.get_children():
+            if files_page.tree.item(item, "values")[0] == markdown["name"]:
+                files_page.tree.selection_set(item)
+                files_page.tree.focus(item)
+                files_page._on_select(None)
+                break
     app.root.update()
     time.sleep(0.35)
     snap("04_files")
@@ -101,7 +116,16 @@ def main() -> int:
     time.sleep(0.35)
     snap("06_settings")
 
+    # 7 深色主题：验证左上角按钮即时切换，无需重启
+    app.show("overview")
+    app._toggle_theme()
+    app.root.update()
+    time.sleep(0.35)
+    snap("07_dark")
+
     app.root.destroy()
+    app.db.set_setting("dark_theme", "0")
+    app.db.close()
     print(f"\n共生成 {len(shots)} 张截图，目录：{out_dir}")
     return 0
 
