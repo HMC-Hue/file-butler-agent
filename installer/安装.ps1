@@ -22,10 +22,12 @@ if (-not (Test-Path (Join-Path $SourceDir $ExeName))) {
 }
 
 Write-Step "安装位置：$InstallDir"
-Write-Step "正在复制程序文件…"
-if (Test-Path $InstallDir) { Remove-Item $InstallDir -Recurse -Force }
-Copy-Item $SourceDir $InstallDir -Recurse -Force
-Write-Ok "程序已复制"
+Write-Step "正在复制程序文件（保留已有设置与示例数据）…"
+New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+# 覆盖程序文件，但绝不删除整个安装目录：
+# 其中还可能保存 filebutler.db、回收站和用户自行创建的示例文件。
+Copy-Item (Join-Path $SourceDir '*') $InstallDir -Recurse -Force
+Write-Ok "程序已复制，已有数据已保留"
 
 Write-Step "正在创建桌面快捷方式…"
 $desktop = [Environment]::GetFolderPath('Desktop')
