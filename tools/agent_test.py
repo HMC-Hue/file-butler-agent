@@ -11,8 +11,10 @@ sys.path.insert(0, str(ROOT))
 
 from app import paths  # noqa: E402
 from app.ai_client import AIClient, AIError  # noqa: E402
-from app.agent import Planner  # noqa: E402
+from app.agent import Planner, rule_based_plan  # noqa: E402
+from app.output import execution_roots, output_dir  # noqa: E402
 from app.db import Database  # noqa: E402
+from app.executor import Executor  # noqa: E402
 
 TEST_DIR = ROOT / ".tmp_test" / f"agent_{int(time.time())}"
 TEST_DIR.mkdir(parents=True, exist_ok=True)
@@ -72,10 +74,30 @@ def main() -> int:
     assert db.file_tags(str(sample))[0]["name"] == "重要"
     db.untag_file(str(sample), tag_id)
     assert db.files_by_tag(tag_id) == []
+
+    # 桌面输出模式：计划必须指向桌面，执行器也必须允许该目标目录
+    db.set_setting("output_desktop", "1")
+    desktop_plan = rule_based_plan(db, "按类型归档")
+    target = output_dir(db, create=False)
+    assert target is not None
+    assert desktop_plan.steps, "桌面输出计划为空"
+    for step in desktop_plan.steps:
+        if step.tool == "create_folder":
+            assert step.args["path"].startswith(str(target)), step.args
+    assert str(target) in execution_roots(db)
+    report = Executor(db).run(desktop_plan)
+    assert report.fail_count == 0, report.summary_text()
+    moved = target / "文档" / sample.name
+    assert moved.exists(), f"桌面结果不存在：{moved}"
+    undo = Executor(db).undo_batch(report.batch_id)
+    assert undo.fail_count == 0, undo.summary_text()
+    assert sample.exists(), "撤销后源文件未恢复"
+    db.set_setting("output_desktop", "0")
     db.close()
     print("[ok] 空 Key 错误提示")
     print("[ok] Agent 只读勘察 → submit_plan 闭环")
     print("[ok] 标签添加、查询、移除")
+    print("[ok] 桌面输出、实际执行与撤销")
     return 0
 
 

@@ -14,6 +14,7 @@ from typing import Any, Callable
 from .ai_client import AIClient, AIError
 from .db import Database
 from . import scanner
+from .output import output_dir
 
 MAX_TOOL_TURNS = 8
 
@@ -182,9 +183,12 @@ class Planner:
     def plan(self, instruction: str) -> Plan:
         roots = self.db.root_paths()
         inventory = scanner.build_inventory(self.db)
+        destination = output_dir(self.db, create=False)
         user_content = (
             f"用户指令：{instruction}\n\n"
-            f"授权目录：{chr(10).join(roots) if roots else '（尚未添加授权目录）'}\n\n"
+            f"授权目录（源文件位置）：{chr(10).join(roots) if roots else '（尚未添加授权目录）'}\n\n"
+            f"整理输出目录：{destination if destination else '（尚未设置）'}\n"
+            "所有新建的归档文件夹都必须放在整理输出目录下；源文件只从授权目录读取。\n\n"
             f"当前文件清单（最多显示 400 条）：\n{inventory}"
         )
         messages: list[dict] = [
@@ -275,8 +279,8 @@ def rule_based_plan(db: Database, instruction: str) -> Plan:
     by_cat: dict[str, list[dict]] = {}
     for f in files:
         by_cat.setdefault(f["category"], []).append(f)
-    base_roots = db.root_paths()
-    base = base_roots[0] if base_roots else ""
+    base_path = output_dir(db, create=False)
+    base = str(base_path) if base_path else ""
     created: set[str] = set()
     for cat, items in by_cat.items():
         if cat == "其他" or not items or not base:

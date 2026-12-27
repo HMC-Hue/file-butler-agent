@@ -105,6 +105,7 @@ DEFAULT_SETTINGS = {
     "max_steps": "40",
     "trash_enabled": "1",
     "theme": "light",
+    "output_desktop": "0",
     "onboarded": "0",
 }
 

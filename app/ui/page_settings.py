@@ -12,6 +12,7 @@ from .theme import C, F, S, SIZE_BODY, SIZE_H1, SIZE_H2, SIZE_SMALL, SIZE_TINY
 from .widgets import Button, Card, EmptyState, Input, SectionTitle
 from .. import paths, security
 from ..ai_client import AIError
+from ..output import output_dir
 
 
 class SettingsPage(tk.Frame):
@@ -107,7 +108,7 @@ class SettingsPage(tk.Frame):
         tk.Label(theme_row, text="深色主题", bg=C.surface, fg=C.text_soft,
                  font=(F.name(), SIZE_BODY)).pack(side="left")
         self.theme_var = tk.BooleanVar(value=self.db.get_setting("dark_theme", "0") == "1")
-        theme_chk = tk.Checkbutton(theme_row, text="启用（重启后生效）",
+        theme_chk = tk.Checkbutton(theme_row, text="启用（与左上角按钮同步）",
                                    variable=self.theme_var, bg=C.surface, fg=C.text_muted,
                                    activebackground=C.surface, activeforeground=C.text,
                                    selectcolor=C.surface, font=(F.name(), SIZE_SMALL),
@@ -120,6 +121,19 @@ class SettingsPage(tk.Frame):
         misc.pack(fill="x", pady=(S.md, S.lg))
         tk.Label(misc.inner, text="其它", bg=C.surface, fg=C.text,
                  font=(F.name(), SIZE_H2, "bold")).pack(anchor="w")
+
+        output_row = tk.Frame(misc.inner, bg=C.surface)
+        output_row.pack(fill="x", pady=(S.sm, 0))
+        self.output_var = tk.BooleanVar(value=self.db.get_setting("output_desktop", "0") == "1")
+        output_chk = tk.Checkbutton(
+            output_row, text="整理结果直接保存到桌面（文件管家整理结果）",
+            variable=self.output_var, bg=C.surface, fg=C.text_soft,
+            activebackground=C.surface, activeforeground=C.text,
+            selectcolor=C.surface, font=(F.name(), SIZE_SMALL),
+            bd=0, highlightthickness=0, command=self._toggle_output)
+        output_chk.pack(side="left")
+        Button(output_row, "打开结果目录", self._open_output, kind="ghost").pack(side="left", padx=S.sm)
+
         trash_row = tk.Frame(misc.inner, bg=C.surface)
         trash_row.pack(fill="x", pady=(S.sm, 0))
         self.trash_var = tk.BooleanVar(value=self.db.get_setting("trash_enabled", "1") == "1")
@@ -222,9 +236,32 @@ class SettingsPage(tk.Frame):
         self.db.set_setting("trash_enabled", "1" if self.trash_var.get() else "0")
 
     def _toggle_theme(self) -> None:
-        dark = self.theme_var.get()
-        self.db.set_setting("dark_theme", "1" if dark else "0")
-        self.app.toast_msg("已保存，重启应用后生效", "success")
+        desired = self.theme_var.get()
+        current = self.db.get_setting("dark_theme", "0") == "1"
+        if desired != current:
+            self.app._toggle_theme()
+
+    def _toggle_output(self) -> None:
+        enabled = self.output_var.get()
+        self.db.set_setting("output_desktop", "1" if enabled else "0")
+        if enabled:
+            target = output_dir(self.db, create=True)
+            self.app.toast_msg(f"以后整理结果保存到：{target}", "success")
+        else:
+            self.app.toast_msg("以后整理结果保存到原目录", "success")
+
+    def _open_output(self) -> None:
+        target = output_dir(self.db, create=True)
+        if target is None:
+            self.app.toast_msg("还没有设置输出目录", "warning")
+            return
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(target))  # noqa: S606
+            else:
+                subprocess.Popen(["xdg-open", str(target)])  # noqa: S603,S607
+        except Exception as exc:  # noqa: BLE001
+            self.app.toast_msg(f"结果目录：{target}（{exc}）", "neutral")
 
     def _open_data(self) -> None:
         try:

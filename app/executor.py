@@ -12,6 +12,7 @@ from typing import Any
 from .db import Database
 from . import paths, security
 from .agent import Plan, PlanStep
+from .output import execution_roots
 
 
 @dataclass
@@ -48,7 +49,7 @@ class Executor:
             on_step=None) -> ExecReport:
         batch_id = time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:6]
         report = ExecReport(batch_id=batch_id)
-        roots = self.db.root_paths()
+        roots = execution_roots(self.db)
         trash_enabled = self.db.get_setting("trash_enabled", "1") == "1"
 
         for i, step in enumerate(plan.steps):

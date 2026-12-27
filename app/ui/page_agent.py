@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
+import os
+import sys
 from tkinter import messagebox
 from pathlib import Path
 
@@ -11,6 +13,7 @@ from .widgets import Badge, Button, Card, EmptyState, SectionTitle
 from ..agent import Plan, Planner, rule_based_plan
 from ..ai_client import AIError
 from ..executor import Executor
+from ..output import output_description, output_dir
 
 EXAMPLES = [
     ("课件按课程归档", "把课件按课程归档，重复的只留最新版"),
@@ -84,6 +87,9 @@ class AgentPage(tk.Frame):
         self.hint = tk.Label(actions, text="", bg=C.surface, fg=C.text_muted,
                              font=(F.name(), SIZE_SMALL))
         self.hint.pack(side="left", padx=S.md)
+        self.output_label = tk.Label(cmd_card.inner, text="", bg=C.surface, fg=C.text_muted,
+                                     font=(F.name(), SIZE_SMALL))
+        self.output_label.pack(anchor="w", pady=(S.xs, 0))
 
         # 计划区
         self.plan_card = Card(wrap)
@@ -99,6 +105,7 @@ class AgentPage(tk.Frame):
                   "info").pack()
         else:
             Badge(self.model_badge_box, "未配置 API Key", "warning").pack()
+        self.output_label.configure(text=f"整理结果位置：{output_description(self.db)}")
 
     def _use_example(self, text: str) -> None:
         self.entry.delete("1.0", "end")
@@ -359,6 +366,21 @@ class AgentPage(tk.Frame):
         Button(footer, "去撤销", lambda: self.app.show("history"),
                kind="subtle").pack(side="left", padx=S.sm)
         Button(footer, "重新扫描索引", self._rescan_after, kind="ghost").pack(side="left")
+        Button(footer, "打开结果目录", self._open_output, kind="primary").pack(side="left", padx=S.sm)
+
+    def _open_output(self) -> None:
+        target = output_dir(self.db, create=True)
+        if target is None:
+            self.app.toast_msg("还没有设置输出目录", "warning")
+            return
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(target))  # noqa: S606
+            else:
+                import subprocess
+                subprocess.Popen(["xdg-open", str(target)])  # noqa: S603,S607
+        except Exception as exc:  # noqa: BLE001
+            self.app.toast_msg(f"结果目录：{target}（{exc}）", "neutral")
 
     def _rescan_after(self) -> None:
         from .. import scanner
