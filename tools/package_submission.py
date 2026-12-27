@@ -1,4 +1,4 @@
-"""整理课程最终提交包：崔丽娟（标志性成果）.zip。
+"""整理课程最终提交包：韩牧宸（标志性成果）.zip。
 
 只包含源码和文档，不复制 data/（其中可能有 API Key）、vendor/、构建缓存。
 """
@@ -14,9 +14,9 @@ from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-STAGE = ROOT / ".submission" / "崔丽娟（标志性成果）"
+STAGE = ROOT / ".submission" / "韩牧宸（标志性成果）"
 DESKTOP = Path.home() / "Desktop"
-OUT_ZIP = DESKTOP / "崔丽娟（标志性成果）.zip"
+OUT_ZIP = DESKTOP / "韩牧宸（标志性成果）.zip"
 
 
 def font(run, size=10.5, bold=False):

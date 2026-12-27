@@ -104,7 +104,7 @@ def main():
     para(doc, "文件管家 · 桌面文件整理助手", 16, True, PRIMARY, 4, WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "用一句话让 AI 帮你把乱掉的文件整理清楚：先勘察、再给方案、确认后执行、可撤销。",
          10.5, False, SOFT, 12, WD_ALIGN_PARAGRAPH.CENTER)
-    para(doc, "姓名：崔丽娟　　形态：Windows 桌面应用　　版本：v1.1", 10.5, False, SOFT, 4,
+    para(doc, "姓名：韩牧宸　　形态：Windows 桌面应用　　版本：v1.1", 10.5, False, SOFT, 4,
          WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "GitHub：https://github.com/HMC-Hue/file-butler-agent　　演示视频：（待填写链接）", 10, False, SOFT, 12,
          WD_ALIGN_PARAGRAPH.CENTER)
