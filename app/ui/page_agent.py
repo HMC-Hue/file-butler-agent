@@ -200,10 +200,10 @@ class AgentPage(tk.Frame):
                  font=(F.name(), SIZE_H2, "bold")).pack(side="left")
         Badge(top, f"{len(plan.steps)} 步", "info").pack(side="left", padx=S.sm)
         Button(top, "重新规划", self._start_plan, kind="ghost",
-               height=28, font_size=SIZE_TINY).pack(side="right")
+               height=36, font_size=SIZE_SMALL).pack(side="right")
 
         tk.Label(self.plan_body, text=plan.reasoning, bg=C.surface, fg=C.text_soft,
-                 font=(F.name(), SIZE_SMALL), wraplength=760,
+                 font=(F.name(), SIZE_BODY), wraplength=900,
                  justify="left").pack(anchor="w", pady=(S.xs, S.sm))
 
         if plan.empty:
@@ -240,20 +240,20 @@ class AgentPage(tk.Frame):
         var = tk.BooleanVar(value=True)
         self._checks.append(var)
         row = tk.Frame(master, bg=C.surface_alt)
-        row.pack(fill="x", pady=2)
+        row.pack(fill="x", pady=4)
         cb = tk.Checkbutton(row, variable=var, bg=C.surface_alt,
                             activebackground=C.surface_alt, selectcolor=C.surface,
                             bd=0, highlightthickness=0)
-        cb.pack(side="left", padx=(8, 4), pady=6)
+        cb.pack(side="left", padx=(10, 6), pady=10)
         tk.Label(row, text=f"{index + 1:02d}", bg=C.surface_alt, fg=C.text_muted,
-                 font=(F.name(), SIZE_TINY), width=3).pack(side="left")
+                 font=(F.name(), SIZE_SMALL), width=3).pack(side="left")
         tk.Label(row, text=TOOL_LABEL.get(step.tool, step.tool), bg=C.surface_alt,
-                 fg=C.primary, font=(F.name(), SIZE_TINY),
-                 width=9, anchor="w").pack(side="left")
+                 fg=C.primary, font=(F.name(), SIZE_SMALL),
+                 width=10, anchor="w").pack(side="left")
         detail = self._step_detail(step)
         tk.Label(row, text=detail, bg=C.surface_alt, fg=C.text,
-                 font=(F.name(), SIZE_SMALL), anchor="w",
-                 wraplength=520, justify="left").pack(side="left", fill="x", expand=True)
+                 font=(F.name(), SIZE_BODY), anchor="w",
+                 wraplength=680, justify="left").pack(side="left", fill="x", expand=True)
 
     def _rel(self, path: str) -> str:
         """把绝对路径显示成相对授权目录的短路径，避免一行里塞满盘符。"""
@@ -344,14 +344,14 @@ class AgentPage(tk.Frame):
 
         for r in report.results:
             row = tk.Frame(inner, bg=C.surface_alt)
-            row.pack(fill="x", pady=2)
+            row.pack(fill="x", pady=4)
             tk.Label(row, text="✓" if r.ok else "✕", bg=C.surface_alt,
                      fg=C.success if r.ok else C.danger,
-                     font=(F.name(), SIZE_SMALL)).pack(side="left", padx=(10, 8))
+                     font=(F.name(), SIZE_BODY)).pack(side="left", padx=(12, 10), pady=6)
             tk.Label(row, text=r.message, bg=C.surface_alt, fg=C.text,
-                     font=(F.name(), SIZE_SMALL), width=14, anchor="w").pack(side="left")
+                     font=(F.name(), SIZE_BODY), width=16, anchor="w").pack(side="left")
             tk.Label(row, text=self._rel(r.detail)[:80], bg=C.surface_alt, fg=C.text_muted,
-                     font=(F.name(), SIZE_TINY)).pack(side="left", padx=S.sm)
+                     font=(F.name(), SIZE_SMALL)).pack(side="left", padx=S.sm)
 
         footer = tk.Frame(self.plan_body, bg=C.surface)
         footer.pack(fill="x", pady=(S.md, 0))
