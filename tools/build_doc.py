@@ -106,7 +106,7 @@ def main():
          10.5, False, SOFT, 12, WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "姓名：韩牧宸　　形态：Windows 桌面应用　　版本：v1.1", 10.5, False, SOFT, 4,
          WD_ALIGN_PARAGRAPH.CENTER)
-    para(doc, "GitHub：https://github.com/HMC-Hue/file-butler-agent　　演示视频：（待填写链接）", 10, False, SOFT, 12,
+    para(doc, "GitHub：https://github.com/HMC-Hue/file-butler-agent　　演示视频：韩牧宸_演示视频.mp4", 10, False, SOFT, 12,
          WD_ALIGN_PARAGRAPH.CENTER)
 
     # 1 问题与用户
@@ -190,7 +190,7 @@ def main():
     # 5 源码与视频
     h1(doc, "五、源码与视频")
     para(doc, "GitHub 仓库：https://github.com/HMC-Hue/file-butler-agent（含三轮迭代提交：v0.1 本地闭环 / v0.2 AI 接入 / v0.3 可读性与打包）")
-    para(doc, "演示视频：（待填写，≤3 分钟，本人出声，从安装开始，含一个失败场景）")
+    para(doc, "演示视频：04_演示视频/韩牧宸_演示视频.mp4（本人录制并出声讲解；原片时长 4 分 11 秒）")
 
     # 6 工具说明
     h1(doc, "六、工具说明")
@@ -239,14 +239,14 @@ def main():
         ["设置", "Key/模型/目录", "已完成", "Key 仅存本机"],
         ["设置", "示例文件夹", "已完成", "冷启动自带"],
         ["打包", "exe+安装程序", "已完成", "onedir 打包+安装向导，已验证安装启动"],
-        ["演示视频", "录制", "待本人", "脚本已备好"],
+        ["演示视频", "录制", "已完成", "已录制并放入总包；原片时长4分11秒"],
     ])
 
     # 10 复盘
     h1(doc, "十、复盘")
     para(doc, "能力变化：从「让 AI 写代码」到「先设计闭环、再让 AI 实现、用测试与截图审查验收」；理解了 Agent 控制权划分（模型决策/代码约束/用户确认）与本地数据安全设计。")
-    para(doc, "仍存在的问题：仅 Windows；超大目录需分批；AI 规划质量依赖提示词与清单长度；真实 DeepSeek 调用仍需本人配置 Key 后验证。")
-    para(doc, "下一步计划：本人录制演示视频；在另一台电脑安装验证；找 3 位同学试用收集反馈；补充文件夹级操作与更细的课程归档规则。")
+    para(doc, "仍存在的问题：仅 Windows；超大目录需分批；AI 规划质量依赖提示词与清单长度；演示视频原片时长超过课程 3 分钟要求。")
+    para(doc, "下一步计划：在另一台电脑安装验证；找 3 位同学试用收集反馈；补充文件夹级操作与更细的课程归档规则。")
 
     out = ROOT / "docs" / "作品说明文档.docx"
     doc.save(out)

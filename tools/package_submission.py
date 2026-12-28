@@ -17,6 +17,9 @@ DOCS = ROOT / "docs"
 STAGE = ROOT / ".submission" / "韩牧宸（标志性成果）"
 DESKTOP = Path.home() / "Desktop"
 OUT_ZIP = DESKTOP / "韩牧宸（标志性成果）.zip"
+VIDEO_SOURCE = Path(
+    r"C:\Users\崔丽娟\Documents\xwechat_files\wxid_aw0isr4fc1g922_127f\msg\video\2026-12\30c27eb6b09546c588f1705b2e1f411c_raw.mp4"
+)
 
 
 def font(run, size=10.5, bold=False):
@@ -93,9 +96,13 @@ def main() -> None:
     copy(DOCS / "AI使用说明.md", STAGE / "03_AI使用说明" / "AI使用说明.md")
     markdown_to_docx(DOCS / "AI使用说明.md", STAGE / "03_AI使用说明" / "AI使用说明.docx")
 
-    # 4 视频目录：目前只有录制材料，不伪造视频
+    # 4 演示视频与录制脚本
+    video_present = VIDEO_SOURCE.exists()
     copy(DOCS / "演示视频脚本.md", STAGE / "04_演示视频" / "演示视频脚本.md")
-    (STAGE / "04_演示视频" / "请在这里放入本人录制的演示视频.txt").write_text(
+    if video_present:
+        copy(VIDEO_SOURCE, STAGE / "04_演示视频" / "韩牧宸_演示视频.mp4")
+    else:
+        (STAGE / "04_演示视频" / "请在这里放入本人录制的演示视频.txt").write_text(
         "当前尚未放入正式演示视频。\n"
         "请本人按脚本录制不超过 3 分钟的视频（出声、从安装开始、含失败场景），\n"
         "将 mp4 放入本目录，并把作品说明文档中的视频链接/文件名补充完整。\n",
@@ -123,17 +130,24 @@ def main() -> None:
         copy(DOCS / name, evidence / name)
     shutil.copytree(DOCS / "shots_final", evidence / "界面截图")
 
+    if video_present:
+        status = (
+            "已包含本人演示视频：04_演示视频/韩牧宸_演示视频.mp4。\n"
+            "注意：原片时长 4 分 11 秒，课程要求 3 分钟以内，提交前请自行确认是否修剪。\n"
+            "建议再在另一台 Windows 电脑安装验证一次。\n"
+        )
+    else:
+        status = (
+            "待本人完成：\n"
+            "1. 在应用设置中配置 DeepSeek API Key，点击测试连接，并完成一次真实 AI 规划；\n"
+            "2. 按 04_演示视频 中的脚本本人出声录制视频（≤3 分钟），放入该目录；\n"
+            "3. 补写作品说明文档中的视频文件名或链接；\n"
+            "4. 建议再在另一台 Windows 电脑安装验证一次。\n"
+        )
     (STAGE / "读我_提交前必看.txt").write_text(
-        "文件管家 · 个人标志性成果提交包\n"
-        "\n"
+        "文件管家 · 个人标志性成果提交包\n\n"
         "已完成：安装包、源码与 GitHub 提交记录、AI 使用说明、作品说明文档、三轮迭代及测试证据。\n"
-        "待本人完成：\n"
-        "1. 在应用设置中配置 DeepSeek API Key，点击测试连接，并完成一次真实 AI 规划；\n"
-        "2. 按 04_演示视频 中的脚本本人出声录制视频（≤3 分钟），放入该目录；\n"
-        "3. 补写作品说明文档中的视频文件名或链接；\n"
-        "4. 建议再在另一台 Windows 电脑安装验证一次。\n"
-        "\n"
-        "注意：当前压缩包尚缺正式演示视频，补齐后再提交。\n",
+        + status,
         encoding="utf-8",
     )
 
