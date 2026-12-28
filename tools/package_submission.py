@@ -90,14 +90,8 @@ def main() -> None:
     # 1 安装包
     copy(ROOT / "文件管家_安装包.zip", STAGE / "01_安装包" / "文件管家_安装包.zip")
 
-    # 2 作品说明文档（电子版与带封面的打印版）
+    # 2 作品说明文档（电子版；打印版单独保存在项目 docs/ 中）
     copy(DOCS / "作品说明文档.docx", STAGE / "02_作品说明文档" / "作品说明文档.docx")
-    print_docx = DOCS / "韩牧宸_作品说明文档_打印版.docx"
-    print_pdf = DOCS / "韩牧宸_作品说明文档_打印版.pdf"
-    if print_docx.exists():
-        copy(print_docx, STAGE / "02_作品说明文档" / print_docx.name)
-    if print_pdf.exists():
-        copy(print_pdf, STAGE / "02_作品说明文档" / print_pdf.name)
 
     # 3 AI 使用说明（Markdown 原件 + Word 阅读版）
     copy(DOCS / "AI使用说明.md", STAGE / "03_AI使用说明" / "AI使用说明.md")
