@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import shutil
+import time
 import zipfile
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-STAGE = ROOT / ".submission" / "韩牧宸（标志性成果）"
+STAGE = ROOT / ".submission" / f"韩牧宸（标志性成果）_{int(time.time())}"
 DESKTOP = Path.home() / "Desktop"
 OUT_ZIP = DESKTOP / "韩牧宸（标志性成果）.zip"
 VIDEO_SOURCE = Path(
@@ -89,8 +90,14 @@ def main() -> None:
     # 1 安装包
     copy(ROOT / "文件管家_安装包.zip", STAGE / "01_安装包" / "文件管家_安装包.zip")
 
-    # 2 作品说明文档
+    # 2 作品说明文档（电子版与带封面的打印版）
     copy(DOCS / "作品说明文档.docx", STAGE / "02_作品说明文档" / "作品说明文档.docx")
+    print_docx = DOCS / "韩牧宸_作品说明文档_打印版.docx"
+    print_pdf = DOCS / "韩牧宸_作品说明文档_打印版.pdf"
+    if print_docx.exists():
+        copy(print_docx, STAGE / "02_作品说明文档" / print_docx.name)
+    if print_pdf.exists():
+        copy(print_pdf, STAGE / "02_作品说明文档" / print_pdf.name)
 
     # 3 AI 使用说明（Markdown 原件 + Word 阅读版）
     copy(DOCS / "AI使用说明.md", STAGE / "03_AI使用说明" / "AI使用说明.md")
@@ -157,7 +164,8 @@ def main() -> None:
     with zipfile.ZipFile(OUT_ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for file in STAGE.rglob("*"):
             if file.is_file():
-                zf.write(file, file.relative_to(STAGE.parent))
+                arcname = Path("韩牧宸（标志性成果）") / file.relative_to(STAGE)
+                zf.write(file, arcname)
     print(f"已生成：{OUT_ZIP}")
     print(f"大小：{OUT_ZIP.stat().st_size / 1024 / 1024:.1f} MB")
 
